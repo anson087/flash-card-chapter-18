@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>みんなの日本語 18課 単語フラッシュカード</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Helvetica Neue', 'Hiragino Sans', 'ヒラギノ角ゴシック', Meiryo, sans-serif;
+            background-color: #121212; /* ダーク背景 */
+            color: #e0e0e0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .card-container {
+            max-width: 750px;
+            width: 100%;
+            background-color: #1e1e1e;
+            border-radius: 28px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.8), 0 0 0 1px #333;
+            padding: 28px 24px;
+            transition: all 0.2s;
+        }
+
+        .header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 28px;
+            border-bottom: 1px solid #333;
+            padding-bottom: 16px;
+        }
+
+        .title {
+            font-size: 2rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            background: linear-gradient(145deg, #ffb347, #ff8c00);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 2px 5px rgba(255,140,0,0.3);
+        }
+
+        .direction-toggle {
+            display: flex;
+            gap: 8px;
+            background: #2a2a2a;
+            padding: 6px;
+            border-radius: 60px;
+            border: 1px solid #3f3f3f;
+        }
+
+        .dir-btn {
+            padding: 8px 18px;
+            border: none;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            background: transparent;
+            color: #aaa;
+            transition: all 0.2s;
+        }
+
+        .dir-btn.active {
+            background: #ff8c00;
+            color: #121212;
+            box-shadow: 0 4px 10px rgba(255,140,0,0.4);
+        }
+
+        .stats {
+            font-size: 0.95rem;
+            color: #b0b0b0;
+            background: #2a2a2a;
+            padding: 6px 16px;
+            border-radius: 40px;
+            border: 1px solid #3f3f3f;
+        }
+
+        .question-area {
+            background: #252525;
+            border-radius: 40px;
+            padding: 48px 24px;
+            margin: 24px 0 28px 0;
+            text-align: center;
+            border: 1px solid #3d3d3d;
+            box-shadow: inset 0 4px 6px rgba(0,0,0,0.6);
+        }
+
+        .question-text {
+            font-size: 3.2rem;
+            font-weight: 700;
+            color: #fff;
+            line-height: 1.3;
+            word-break: break-word;
+        }
+
+        .answer-section {
+            background: #1a1a1a;
+            border-radius: 32px;
+            padding: 28px 24px;
+            margin: 24px 0;
+            border-left: 6px solid #ff8c00;
+            box-shadow: 0 8px 0 #0f0f0f;
+        }
+
+        .sample-sentence {
+            font-size: 1.4rem;
+            font-weight: 500;
+            color: #ffd966;
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+
+        .sentence-eng {
+            font-size: 1.2rem;
+            color: #b0b0b0;
+            font-style: italic;
+            border-top: 1px dashed #3f3f3f;
+            padding-top: 14px;
+            margin-top: 8px;
+        }
+
+        .word-details {
+            margin-bottom: 18px;
+            font-size: 1.9rem;
+            font-weight: 600;
+            color: white;
+        }
+
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            margin: 32px 0 18px 0;
+        }
+
+        .eval-btn {
+            flex: 1 1 120px;
+            padding: 16px 8px;
+            border: none;
+            border-radius: 60px;
+            font-weight: 700;
+            font-size: 1.2rem;
+            letter-spacing: 0.5px;
+            background: #2c2c2c;
+            color: #ddd;
+            border-bottom: 4px solid #404040;
+            transition: 0.1s ease;
+            cursor: pointer;
+            box-shadow: 0 6px 10px rgba(0,0,0,0.6);
+        }
+
+        .eval-btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.2);
+        }
+
+        .eval-btn:active {
+            transform: translateY(2px);
+            border-bottom-width: 2px;
+        }
+
+        .hard-btn {
+            background: #5a1e1e;
+            border-bottom-color: #8b2a2a;
+            color: #ffb3b3;
+        }
+        .unsure-btn {
+            background: #5a4a1e;
+            border-bottom-color: #8b721a;
+            color: #ffea9e;
+        }
+        .easy-btn {
+            background: #1e4a2a;
+            border-bottom-color: #2a8b4c;
+            color: #b3ffcf;
+        }
+
+        .next-hint {
+            text-align: center;
+            font-size: 0.95rem;
+            color: #777;
+            margin: 20px 0 10px;
+        }
+
+        .view-answer-btn {
+            background: #3a3a3a;
+            color: white;
+            border: none;
+            border-radius: 60px;
+            padding: 16px 32px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            width: 100%;
+            cursor: pointer;
+            border-bottom: 4px solid #555;
+            transition: 0.1s;
+            box-shadow: 0 8px 0 #0a0a0a;
+            margin-bottom: 8px;
+        }
+
+        .view-answer-btn:hover {
+            background: #4a4a4a;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .footer {
+            display: flex;
+            justify-content: space-between;
+            color: #6f6f6f;
+            font-size: 0.85rem;
+            margin-top: 16px;
+        }
+    </style>
+</head>
+<body>
+<div class="card-container" id="app">
+    <!-- ヘッダー：タイトル＋切り替え＋統計 -->
+    <div class="header">
+        <span class="title">📘 18課 フラッシュカード</span>
+        <div class="direction-toggle">
+            <button class="dir-btn" :class="{ active: direction === 'jp2en' }" @click="setDirection('jp2en')">日本語 → 英語</button>
+            <button class="dir-btn" :class="{ active: direction === 'en2jp' }" @click="setDirection('en2jp')">英語 → 日本語</button>
+        </div>
+        <div class="stats">📦 残り <span id="due-count">{{ dueCount }}</span> 語</div>
+    </div>
+
+    <!-- メインカードエリア -->
+    <div class="question-area">
+        <div class="question-text">{{ currentQuestion }}</div>
+    </div>
+
+    <!-- 答え表示セクション (答えを見た後だけ表示) -->
+    <div v-if="showAnswer" class="answer-section">
+        <div class="word-details">{{ currentWord[ direction === 'jp2en' ? 'en' : 'jp' ] }}</div>
+        <div class="sample-sentence">例文: {{ currentWord.sentence }}</div>
+        <div class="sentence-eng">📖 {{ currentWord.sentenceEn }}</div>
+    </div>
+
+    <!-- ボタン類 -->
+    <button v-if="!showAnswer" class="view-answer-btn" @click="revealAnswer">🔎 答えを見る</button>
+
+    <div v-if="showAnswer" class="button-group">
+        <button class="eval-btn hard-btn" @click="rateCard('hard')">😖 むずかしい</button>
+        <button class="eval-btn unsure-btn" @click="rateCard('unsure')">😐 ちょっと不安</button>
+        <button class="eval-btn easy-btn" @click="rateCard('easy')">😊 簡単</button>
+    </div>
+
+    <div v-if="showAnswer" class="next-hint">
+        👆 タップで次の単語へ
+    </div>
+
+    <!-- フッター (補足) -->
+    <div class="footer">
+        <span>🔄 間隔: 難しい=3語後 / 不安=7語後 / 簡単=25語後</span>
+        <span>📖 みんなの日本語 第2版</span>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/vue@2/dist/vue.js"></script>
+<script>
+(function() {
+    // ---- 単語データ (みんなの日本語 18課 第2版 典型的な語彙) ----
+    const rawWords = [
+        { jp: '運転する', en: 'drive', sentence: '私は毎日車を運転します。', sentenceEn: 'I drive a car every day.' },
+        { jp: 'やめる', en: 'quit / stop', sentence: 'たばこをやめたいです。', sentenceEn: 'I want to quit smoking.' },
+        { jp: '洗濯する', en: 'do laundry', sentence: '日曜日に洗濯します。', sentenceEn: 'I do laundry on Sunday.' },
+        { jp: '掃除する', en: 'clean', sentence: '部屋を掃除してください。', sentenceEn: 'Please clean the room.' },
+        { jp: '料理する', en: 'cook', sentence: '母は料理が上手です。', sentenceEn: 'My mother is good at cooking.' },
+        { jp: '集める', en: 'collect', sentence: '切手を集めています。', sentenceEn: 'I collect stamps.' },
+        { jp: '弾く', en: 'play (instrument)', sentence: 'ピアノを弾くことができます。', sentenceEn: 'I can play the piano.' },
+        { jp: '旅行する', en: 'travel', sentence: '来月京都へ旅行します。', sentenceEn: 'I will travel to Kyoto next month.' },
+        { jp: '寝る', en: 'sleep', sentence: '毎晩11時に寝ます。', sentenceEn: 'I sleep at 11 every night.' },
+        { jp: '起きる', en: 'get up', sentence: '朝6時に起きます。', sentenceEn: 'I get up at 6 a.m.' },
+        { jp: '勉強する', en: 'study', sentence: '日本語を勉強しています。', sentenceEn: 'I am studying Japanese.' },
+        { jp: '仕事する', en: 'work', sentence: '銀行で仕事します。', sentenceEn: 'I work at a bank.' },
+        { jp: '休む', en: 'rest / be absent', sentence: '今日は会社を休みます。', sentenceEn: 'I will be absent from work today.' },
+        { jp: '終わる', en: 'end / finish', sentence: '授業は4時に終わります。', sentenceEn: 'Class ends at 4.' },
+        { jp: '始まる', en: 'begin', sentence: '映画は7時に始まります。', sentenceEn: 'The movie begins at 7.' },
+        { jp: '出かける', en: 'go out', sentence: 'これから出かけます。', sentenceEn: 'I\'m going out now.' },
+        { jp: '忘れる', en: 'forget', sentence: 'かさを忘れました。', sentenceEn: 'I forgot my umbrella.' },
+        { jp: 'なくす', en: 'lose', sentence: '財布をなくしました。', sentenceEn: 'I lost my wallet.' },
+        { jp: '持って行く', en: 'take (something)', sentence: 'お弁当を持って行きます。', sentenceEn: 'I\'ll take a lunch box.' },
+        { jp: '連れて行く', en: 'take (someone)', sentence: '子供を公園に連れて行きます。', sentenceEn: 'I\'ll take my child to the park.' }
+    ];
+
+    // 各単語にIDと間隔カウンタを付与 (spaced repetition 用)
+    let masterList = rawWords.map((word, index) => ({
+        id: index,
+        jp: word.jp,
+        en: word.en,
+        sentence: word.sentence,
+        sentenceEn: word.sentenceEn,
+        interval: 0,       // 0 = すぐに出てくる (due)
+        dueCounter: 0      // 0のとき出題対象
+    }));
+
+    // Vue アプリ
+    new Vue({
+        el: '#app',
+        data: {
+            direction: 'jp2en',           // 'jp2en' または 'en2jp'
+            words: masterList,             // 全単語（状態付き）
+            currentWord: null,              // 現在表示中の単語オブジェクト
+            showAnswer: false,              // 答えを表示しているか
+            lastRatedId: null,              // レーティングした単語ID (多重評価防止)
+        },
+        computed: {
+            // 出題対象の単語数 (dueCounter == 0 のもの)
+            dueCount: function() {
+                return this.words.filter(w => w.dueCounter === 0).length;
+            },
+            // 現在の問題文 (方向によって切り替え)
+            currentQuestion: function() {
+                if (!this.currentWord) return '読み込み中...';
+                return this.direction === 'jp2en' ? this.currentWord.jp : this.currentWord.en;
+            }
+        },
+        methods: {
+            // 方向切り替え
+            setDirection: function(dir) {
+                if (this.direction === dir) return;
+                this.direction = dir;
+                // 方向が変わっても現在のカードはリセットせず、答えは閉じる (より自然)
+                this.showAnswer = false;
+                // currentWord がなければランダム選択(通常はある)
+                if (!this.currentWord) this.pickRandomDueWord();
+            },
+
+            // ランダムに出題 (dueCounter==0 のものから)
+            pickRandomDueWord: function() {
+                const dueWords = this.words.filter(w => w.dueCounter === 0);
+                if (dueWords.length === 0) {
+                    // 全部学習済みになったらすべてのdueをリセット(繰り返し学習)
+                    this.resetAllDue();
+                    return this.pickRandomDueWord();
+                }
+                const randomIndex = Math.floor(Math.random() * dueWords.length);
+                this.currentWord = { ...dueWords[randomIndex] }; // リアクティブのためコピー（IDは維持）
+                this.showAnswer = false;
+                this.lastRatedId = null;
+            },
+
+            // 全単語のdueCounterを0にリセット (一巡)
+            resetAllDue: function() {
+                for (let w of this.words) {
+                    w.dueCounter = 0;
+                    w.interval = 0;        // インターバルもリセット
+                }
+            },
+
+            // 答えを見る
+            revealAnswer: function() {
+                if (this.currentWord) {
+                    this.showAnswer = true;
+                }
+            },
+
+            // カードを評価 (むずかしい/不安/簡単)
+            rateCard: function(level) {
+                if (!this.currentWord || this.lastRatedId === this.currentWord.id) return; // 連続評価防止
+
+                const wordId = this.currentWord.id;
+                // 元のwords配列内のオブジェクトを探す
+                const originalWord = this.words.find(w => w.id === wordId);
+                if (!originalWord) return;
+
+                // 評価に基づいて次の出現間隔を設定
+                let newInterval = 0;
+                switch (level) {
+                    case 'hard':  // むずかしい → 3語後
+                        newInterval = 3;
+                        break;
+                    case 'unsure': // ちょっと不安 → 7語後
+                        newInterval = 7;
+                        break;
+                    case 'easy': // 簡単 → 25語後
+                        newInterval = 25;
+                        break;
+                    default: newInterval = 3;
+                }
+
+                // インターバル設定 & dueCounter をインターバル値にする (今はレートしたので次の単語へ)
+                originalWord.interval = newInterval;
+                originalWord.dueCounter = newInterval;       // 次の出題までこの数だけスキップ
+
+                this.lastRatedId = wordId;
+
+                // 全単語のdueCounterを1ずつ減らす (時間経過)
+                this.decrementDueCounters();
+
+                // 次の単語をランダムに選ぶ（dueのものから）
+                this.pickRandomDueWord();
+            },
+
+            // 全ての単語のdueCounterを1減らす (0以下にはしない)
+            decrementDueCounters: function() {
+                for (let w of this.words) {
+                    if (w.dueCounter > 0) {
+                        w.dueCounter -= 1;
+                    }
+                }
+            },
+
+            // 初期化／リフレッシュ
+            initSession: function() {
+                // dueCounter を一旦全部0に (スタートは全て出題可能)
+                for (let w of this.words) {
+                    w.dueCounter = 0;
+                    w.interval = 0;
+                }
+                this.pickRandomDueWord();
+            }
+        },
+        mounted() {
+            this.initSession();
+        }
+    });
+})();
+</script>
+</body>
+</html>
